@@ -1,0 +1,62 @@
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model IEnumerable<ShiftListItemViewModel>
+
+@{
+    ViewData["Title"] = "Gym Shifts";
+}
+
+<h1>Gym Shifts</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<p>
+    <a asp-action="CreateShift" class="btn btn-primary">Create shift</a>
+    <a asp-action="ShiftChangeRequests" class="btn btn-outline-secondary">Shift-change requests</a>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No gym shifts have been created.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Time</th>
+                    <th>Occupied</th>
+                    <th>Available</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var shift in Model)
+                {
+                    <tr>
+                        <td>@shift.Name</td>
+                        <td>@shift.StartTime.ToString(@"hh\:mm") - @shift.EndTime.ToString(@"hh\:mm")</td>
+                        <td>@shift.OccupiedSeats / @shift.MaxCapacity</td>
+                        <td>@shift.AvailableSeats</td>
+                        <td>
+                            <a asp-action="AssignMember" asp-route-id="@shift.Id" class="btn btn-sm btn-outline-success">Assign member</a>
+                            <a asp-action="EditShift" asp-route-id="@shift.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form asp-action="DeleteShift" asp-route-id="@shift.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this shift?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

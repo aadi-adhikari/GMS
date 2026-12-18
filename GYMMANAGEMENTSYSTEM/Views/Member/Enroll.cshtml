@@ -1,0 +1,62 @@
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model CreateEnrollmentRequestViewModel
+
+@{
+    ViewData["Title"] = "Request Enrollment";
+}
+
+<h1>Request Enrollment</h1>
+
+<form asp-action="Enroll" method="post" enctype="multipart/form-data" class="col-md-7">
+    @Html.AntiForgeryToken()
+    <input asp-for="PlanId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="card mb-3">
+        <div class="card-body">
+            <h2 class="h5">@Model.PlanName</h2>
+            <p class="mb-1">Price: <strong>NPR @Model.Price.ToString("N2")</strong></p>
+            <p class="mb-0">Duration: <strong>@Model.DurationInDays days</strong></p>
+        </div>
+    </div>
+
+    <p class="text-muted">This submits an enrollment request to the Admin. Payment verification is not part of this phase.</p>
+
+    <div class="mb-3">
+        <label asp-for="TransactionId" class="form-label"></label>
+        <input asp-for="TransactionId" class="form-control" />
+        <span asp-validation-for="TransactionId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PaymentProvider" class="form-label"></label>
+        <input asp-for="PaymentProvider" class="form-control" placeholder="eSewa, Khalti, Bank, etc." />
+        <span asp-validation-for="PaymentProvider" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SenderName" class="form-label"></label>
+        <input asp-for="SenderName" class="form-control" />
+        <span asp-validation-for="SenderName" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SenderPhoneNumber" class="form-label"></label>
+        <input asp-for="SenderPhoneNumber" class="form-control" />
+        <span asp-validation-for="SenderPhoneNumber" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="PaymentScreenshot" class="form-label"></label>
+        <input asp-for="PaymentScreenshot" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
+        <div class="form-text">Optional. JPG, PNG, or WEBP, maximum 5 MB.</div>
+        <span asp-validation-for="PaymentScreenshot" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit request</button>
+    <a asp-action="MembershipPlans" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,17 @@
+﻿@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="page-head">
+    <h1>Dashboard</h1>
+    <p>Signed in as @User.Identity?.Name</p>
+</div>
+
+<nav class="dashboard-actions" style="margin-top: 0" aria-label="Member menu">
+    <a asp-controller="Member" asp-action="Enrollments" class="action-tile"><strong>My enrollments</strong><span>Approval and payment status</span></a>
+    <a asp-controller="Member" asp-action="MembershipPlans" class="action-tile"><strong>Membership plans</strong><span>Compare plans and prices</span></a>
+    <a asp-controller="Member" asp-action="Shifts" class="action-tile"><strong>Gym shifts</strong><span>Pick the time you train</span></a>
+    <a asp-controller="Member" asp-action="ShiftChangeRequests" class="action-tile"><strong>Shift change requests</strong><span>Track your requests</span></a>
+    <a asp-controller="Member" asp-action="Trainers" class="action-tile"><strong>Book a trainer</strong><span>Request 60-minute sessions</span></a>
+    <a asp-controller="Member" asp-action="MyTrainerBookings" class="action-tile"><strong>My trainer sessions</strong><span>Upcoming sessions and cancellations</span></a>
+</nav>

@@ -1,0 +1,80 @@
+@using GYMMANAGEMENTSYSTEM.Models
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model IEnumerable<EnrollmentRequestListItemViewModel>
+
+@{
+    ViewData["Title"] = "Enrollment Requests";
+}
+
+<h1>Enrollment Requests</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<p>
+    <a asp-action="MembershipPlans" class="btn btn-outline-secondary">Manage membership plans</a>
+    <a asp-action="Payments" class="btn btn-outline-secondary">Review payments</a>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No enrollment requests have been submitted.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Email</th>
+                    <th>Plan</th>
+                    <th>Price</th>
+                    <th>Requested</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Membership</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td>@request.MemberName</td>
+                        <td>@request.MemberEmail</td>
+                        <td>@request.PlanName</td>
+                        <td>NPR @request.PlanPrice.ToString("N2")</td>
+                        <td>@request.RequestedAt.ToLocalTime().ToString("g")</td>
+                        <td>@request.Status</td>
+                        <td>@(request.PaymentStatus?.ToString() ?? "Not submitted")</td>
+                        <td>@(request.IsActive ? "Active" : "Not active")</td>
+                        <td>
+                            @if (request.Status == EnrollmentStatus.Pending)
+                            {
+                                <form asp-action="ApproveEnrollment" asp-route-id="@request.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                                <form asp-action="RejectEnrollment" asp-route-id="@request.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Reviewed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

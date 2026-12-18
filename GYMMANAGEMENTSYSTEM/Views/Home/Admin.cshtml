@@ -1,0 +1,153 @@
+﻿@model GYMMANAGEMENTSYSTEM.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+    var maxEnrollments = Model.EnrollmentTrend.Max(point => point.Count);
+    var maxPaymentAmount = Model.PaymentTrend.Max(point => point.Amount);
+    var seatPercent = Model.TotalShiftCapacity == 0 ? 0 : (int)Math.Round(Model.OccupiedShiftSeats * 100d / Model.TotalShiftCapacity);
+}
+
+<div class="page-head">
+    <h1>Dashboard</h1>
+    <p>@DateTime.Today.ToString("dddd, MMMM d")</p>
+</div>
+
+@if (Model.PendingRequests > 0 || Model.PendingPayments > 0)
+{
+    <div class="notice" role="status">
+        <span>Waiting for your review:</span>
+        @if (Model.PendingRequests > 0)
+        {
+            <a asp-controller="Admin" asp-action="EnrollmentRequests">@Model.PendingRequests enrollment @(Model.PendingRequests == 1 ? "request" : "requests")</a>
+        }
+        @if (Model.PendingPayments > 0)
+        {
+            <a asp-controller="Admin" asp-action="Payments">@Model.PendingPayments @(Model.PendingPayments == 1 ? "payment" : "payments")</a>
+        }
+    </div>
+}
+
+<section aria-labelledby="admin-overview-title">
+    <h2 class="visually-hidden" id="admin-overview-title">Overview</h2>
+    <div class="dashboard-metrics">
+        <div class="dashboard-metric">
+            <span>Active members</span>
+            <strong>@Model.ActiveMembers</strong>
+            <small>of @Model.TotalMembers registered</small>
+        </div>
+        <div class="dashboard-metric">
+            <span>Trainers</span>
+            <strong>@Model.TotalTrainers</strong>
+        </div>
+        <div class="dashboard-metric">
+            <span>Verified revenue</span>
+            <strong>NPR @Model.VerifiedRevenue.ToString("N2")</strong>
+            <small>based on plan prices</small>
+        </div>
+        <div class="dashboard-metric">
+            <span>Shift seats taken</span>
+            <strong>@Model.OccupiedShiftSeats / @Model.TotalShiftCapacity</strong>
+            <small>@seatPercent% full</small>
+        </div>
+    </div>
+</section>
+
+<section class="dashboard-charts" aria-label="Activity over time">
+    <article class="dashboard-chart-panel">
+        <div class="dashboard-chart-heading">
+            <div><h2>Enrollment requests</h2><p>Per month</p></div>
+            <span class="chart-key">6 months</span>
+        </div>
+        @if (maxEnrollments == 0)
+        {
+            <p class="chart-empty">No requests in this period.</p>
+        }
+        else
+        {
+            <div class="dashboard-bars" role="img" aria-label="Monthly enrollment request counts">
+                @foreach (var point in Model.EnrollmentTrend)
+                {
+                    var width = point.Count == 0 ? 0 : Math.Max(3, (int)Math.Round(point.Count * 100d / maxEnrollments));
+                    <div class="dashboard-bar-row">
+                        <span class="dashboard-bar-label">@point.Label</span>
+                        <div class="dashboard-bar-track"><span class="dashboard-bar" style="width: @width%"></span></div>
+                        <strong class="dashboard-bar-value">@point.Count</strong>
+                    </div>
+                }
+            </div>
+        }
+    </article>
+
+    <article class="dashboard-chart-panel">
+        <div class="dashboard-chart-heading">
+            <div><h2>Verified payments</h2><p>Plan value per month</p></div>
+            <span class="chart-key">6 months</span>
+        </div>
+        @if (maxPaymentAmount == 0)
+        {
+            <p class="chart-empty">No verified payments in this period.</p>
+        }
+        else
+        {
+            <div class="dashboard-bars" role="img" aria-label="Monthly value of verified membership plan payments">
+                @foreach (var point in Model.PaymentTrend)
+                {
+                    var width = point.Amount == 0 ? 0 : Math.Max(3, (int)Math.Round(point.Amount * 100m / maxPaymentAmount));
+                    <div class="dashboard-bar-row">
+                        <span class="dashboard-bar-label">@point.Label</span>
+                        <div class="dashboard-bar-track"><span class="dashboard-bar" style="width: @width%"></span></div>
+                        <strong class="dashboard-bar-value">NPR @point.Amount.ToString("N2")</strong>
+                    </div>
+                }
+            </div>
+            <p class="chart-footnote">Amounts come from each plan's price; payments don't store a separate amount.</p>
+        }
+    </article>
+
+    <article class="dashboard-chart-panel">
+        <div class="dashboard-chart-heading">
+            <div><h2>Shift capacity</h2><p>Members assigned per shift</p></div>
+            <span class="chart-key">@Model.OccupiedShiftSeats / @Model.TotalShiftCapacity</span>
+        </div>
+        @if (Model.ShiftUtilization.Count == 0)
+        {
+            <p class="chart-empty">No shifts yet. <a asp-controller="Admin" asp-action="Shifts">Add a shift</a>.</p>
+        }
+        else
+        {
+            <div class="dashboard-bars" role="img" aria-label="Current occupancy by gym shift">
+                @foreach (var shift in Model.ShiftUtilization)
+                {
+                    <div class="dashboard-bar-row">
+                        <span class="dashboard-bar-label" title="@shift.Name">@shift.Name</span>
+                        <div class="dashboard-bar-track"><span class="dashboard-bar capacity-bar @(shift.UtilizationPercentage >= 90 ? "is-full" : "")" style="width: @shift.UtilizationPercentage%"></span></div>
+                        <strong class="dashboard-bar-value">@shift.OccupiedSeats / @shift.Capacity</strong>
+                    </div>
+                }
+            </div>
+            <p class="chart-footnote">Shifts at 90% or more are shown in red.</p>
+        }
+    </article>
+</section>
+
+<nav class="dashboard-actions" aria-label="Manage">
+    <a asp-controller="Admin" asp-action="EnrollmentRequests" class="action-tile">
+        <strong>Enrollments</strong><span>Review member applications</span>
+        @if (Model.PendingRequests > 0)
+        {
+            <em class="action-count">@Model.PendingRequests</em>
+        }
+    </a>
+    <a asp-controller="Admin" asp-action="Payments" class="action-tile">
+        <strong>Payments</strong><span>Verify submitted payments</span>
+        @if (Model.PendingPayments > 0)
+        {
+            <em class="action-count">@Model.PendingPayments</em>
+        }
+    </a>
+    <a asp-controller="Admin" asp-action="ShiftChangeRequests" class="action-tile"><strong>Shift change requests</strong><span>Approve or decline schedule changes</span></a>
+    <a asp-controller="Admin" asp-action="Shifts" class="action-tile"><strong>Gym shifts</strong><span>Set capacity and assignments</span></a>
+    <a asp-controller="Admin" asp-action="MembershipPlans" class="action-tile"><strong>Membership plans</strong><span>Edit plans and prices</span></a>
+    <a asp-controller="Admin" asp-action="Trainers" class="action-tile"><strong>Trainers</strong><span>Manage trainers and profiles</span></a>
+    <a asp-controller="Admin" asp-action="TrainerBookings" class="action-tile"><strong>Trainer bookings</strong><span>View sessions and reassign trainers</span></a>
+</nav>

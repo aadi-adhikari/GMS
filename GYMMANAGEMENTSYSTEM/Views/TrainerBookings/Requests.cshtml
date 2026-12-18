@@ -1,0 +1,91 @@
+@using GYMMANAGEMENTSYSTEM.Models
+@model IEnumerable<GYMMANAGEMENTSYSTEM.ViewModels.TrainerBookingRequestListItemViewModel>
+
+@{
+    ViewData["Title"] = "Trainer Bookings";
+}
+
+<div class="booking-page-header">
+    <div>
+        <span class="eyebrow">Coach workspace</span>
+        <h1>Trainer bookings</h1>
+        <p>Review incoming session requests and manage your appointments.</p>
+    </div>
+    <a asp-controller="Home" asp-action="Trainer" class="btn btn-outline-secondary">Dashboard</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="booking-empty-state">
+        <h2>No session requests</h2>
+        <p>New booking requests will appear here.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle trainer-bookings-table">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Contact</th>
+                    <th>Session time</th>
+                    <th>Requested</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model)
+                {
+                    <tr>
+                        <td><strong>@booking.MemberName</strong></td>
+                        <td><a href="mailto:@booking.MemberEmail">@booking.MemberEmail</a><br />@(booking.MemberPhone ?? "No phone provided")</td>
+                        <td>@booking.StartsAtUtc.ToLocalTime().ToString("f")<br /><span class="text-muted">60 minutes@(booking.SeriesId.HasValue ? $" · {booking.SeriesSessionCount} in series" : "")</span></td>
+                        <td>@booking.CreatedAtUtc.ToLocalTime().ToString("g")</td>
+                        <td><span class="booking-status status-@booking.Status.ToString().ToLowerInvariant()">@booking.Status</span></td>
+                        <td>
+                            @if (booking.Status == TrainerBookingStatus.Pending && booking.IsSeriesActionRow)
+                            {
+                                <div class="booking-row-actions">
+                                    <form asp-action="Approve" asp-route-id="@booking.Id" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-success">@(booking.SeriesId.HasValue ? "Approve series" : "Approve")</button>
+                                    </form>
+                                    <form asp-action="Reject" asp-route-id="@booking.Id" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">@(booking.SeriesId.HasValue ? "Reject series" : "Reject")</button>
+                                    </form>
+                                </div>
+                            }
+                            else if (booking.Status == TrainerBookingStatus.Pending)
+                            {
+                                <span class="text-muted">Part of recurring request</span>
+                            }
+                            else if (booking.Status == TrainerBookingStatus.Approved && booking.StartsAtUtc <= DateTime.UtcNow)
+                            {
+                                <form asp-action="Complete" asp-route-id="@booking.Id" method="post">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-primary">Mark completed</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

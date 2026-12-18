@@ -1,0 +1,98 @@
+@using GYMMANAGEMENTSYSTEM.Models
+@model IEnumerable<GYMMANAGEMENTSYSTEM.ViewModels.MemberTrainerBookingListItemViewModel>
+
+@{
+    ViewData["Title"] = "My Trainer Sessions";
+}
+
+<div class="booking-page-header">
+    <div>
+        <span class="eyebrow">Personal coaching</span>
+        <h1>My trainer sessions</h1>
+        <p>Review your requests and upcoming sessions.</p>
+    </div>
+    <a asp-action="Trainers" class="btn btn-primary">Book a trainer</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (!Model.Any())
+{
+    <div class="booking-empty-state">
+        <h2>No trainer sessions yet</h2>
+        <p>Find a coach and request your first personal training session.</p>
+        <a asp-action="Trainers" class="btn btn-primary">Browse trainers</a>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle trainer-bookings-table">
+            <thead>
+                <tr>
+                    <th>Trainer</th>
+                    <th>Specialization</th>
+                    <th>Date and time</th>
+                    <th>Schedule</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="booking-person">
+                                @if (!string.IsNullOrWhiteSpace(booking.TrainerPictureUrl))
+                                {
+                                    <img class="booking-person-avatar" src="@booking.TrainerPictureUrl" alt="" />
+                                }
+                                <strong>@booking.TrainerName</strong>
+                            </div>
+                            @if (booking.SeriesId.HasValue)
+                            {
+                                <span class="booking-series-label">Recurring schedule</span>
+                            }
+                        </td>
+                        <td>@booking.Specialization</td>
+                        <td>@booking.StartsAtUtc.ToLocalTime().ToString("f")</td>
+                        <td>@(booking.SeriesId.HasValue ? "Recurring" : "Single session")</td>
+                        <td>60 minutes</td>
+                        <td><span class="booking-status status-@booking.Status.ToString().ToLowerInvariant()">@booking.Status</span></td>
+                        <td>
+                            @if (booking.CanCancel)
+                            {
+                                <div class="booking-row-actions">
+                                    <form asp-action="CancelTrainerBooking" asp-route-id="@booking.Id" method="post">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-sm btn-outline-danger">Cancel session</button>
+                                    </form>
+                                    @if (booking.IsSeriesCancelActionRow && booking.SeriesId.HasValue)
+                                    {
+                                        <form asp-action="CancelTrainerBookingSeries" asp-route-seriesId="@booking.SeriesId" method="post">
+                                            @Html.AntiForgeryToken()
+                                            <button type="submit" class="btn btn-sm btn-outline-danger">Cancel remaining</button>
+                                        </form>
+                                    }
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

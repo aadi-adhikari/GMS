@@ -1,0 +1,88 @@
+@using GYMMANAGEMENTSYSTEM.Data
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.EntityFrameworkCore
+@inject SignInManager<Users> signInManager
+@inject UserManager<Users> userManager
+@inject AppDbContext dbContext
+
+@if (signInManager.IsSignedIn(User))
+{
+    var profileUser = await userManager.GetUserAsync(User);
+    if (profileUser != null)
+    {
+        var initials = string.Join("", (profileUser.FullName ?? profileUser.Email ?? "U").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpperInvariant();
+        var activeMembership = await dbContext.MembershipEnrollmentRequests
+            .Include(request => request.MembershipPlan)
+            .Where(request => request.UserId == profileUser.Id && request.IsActive && (request.ExpiresAt == null || request.ExpiresAt > DateTime.UtcNow))
+            .OrderByDescending(request => request.ExpiresAt)
+            .FirstOrDefaultAsync();
+        var pendingMembership = activeMembership == null && await dbContext.MembershipEnrollmentRequests
+            .AnyAsync(request => request.UserId == profileUser.Id && request.Status == EnrollmentStatus.Pending);
+
+        <li class="nav-item dropdown profile-nav-item">
+            <button class="nav-link profile-nav-trigger" id="profileMenuButton" type="button" data-bs-toggle="dropdown" data-bs-auto-close="outside" aria-expanded="false">
+                @if (!string.IsNullOrWhiteSpace(profileUser.ProfilePictureUrl))
+                {
+                    <img class="profile-avatar profile-avatar-nav" src="@profileUser.ProfilePictureUrl" alt="" />
+                }
+                else
+                {
+                    <span class="profile-avatar profile-avatar-nav profile-avatar-fallback">@initials</span>
+                }
+                <span class="profile-nav-name">@profileUser.FullName</span>
+                <span class="profile-chevron" aria-hidden="true">⌄</span>
+            </button>
+            <div class="dropdown-menu dropdown-menu-end profile-dropdown" aria-labelledby="profileMenuButton">
+                @if (TempData["ProfileMessage"] is string profileMessage)
+                {
+                    <div class="profile-feedback profile-feedback-success" role="status">@profileMessage</div>
+                }
+                @if (TempData["ProfileError"] is string profileError)
+                {
+                    <div class="profile-feedback profile-feedback-error" role="alert">@profileError</div>
+                }
+                <div class="profile-dropdown-header">
+                    @if (!string.IsNullOrWhiteSpace(profileUser.ProfilePictureUrl))
+                    {
+                        <img class="profile-avatar profile-avatar-large" src="@profileUser.ProfilePictureUrl" alt="@profileUser.FullName profile picture" />
+                    }
+                    else
+                    {
+                        <span class="profile-avatar profile-avatar-large profile-avatar-fallback">@initials</span>
+                    }
+                    <div class="profile-identity">
+                        <strong>@profileUser.FullName</strong>
+                        <span>@profileUser.Email</span>
+                    </div>
+                    <span class="profile-status-pill @(activeMembership != null ? "is-active" : pendingMembership ? "is-pending" : "")">
+                        @(activeMembership != null ? "Active member" : pendingMembership ? "Pending" : "No membership")
+                    </span>
+                </div>
+                <div class="profile-details">
+                    <div class="profile-detail"><span>Phone</span><strong>@(profileUser.PhoneNumber ?? "Not added")</strong></div>
+                    <div class="profile-detail"><span>Gender</span><strong>@(profileUser.Gender ?? "Not added")</strong></div>
+                    <div class="profile-detail"><span>Date of birth</span><strong>@(profileUser.DateOfBirth?.ToString("MMM d, yyyy") ?? "Not added")</strong></div>
+                    <div class="profile-detail"><span>Address</span><strong>@(profileUser.Address ?? "Not added")</strong></div>
+                    <div class="profile-detail"><span>Member since</span><strong>@profileUser.RegisteredAt.ToLocalTime().ToString("MMM d, yyyy")</strong></div>
+                    @if (activeMembership != null)
+                    {
+                        <div class="profile-detail"><span>Plan</span><strong>@activeMembership.MembershipPlan.Name</strong></div>
+                    }
+                </div>
+                <div class="profile-dropdown-actions">
+                    <button class="btn btn-primary" type="button" data-bs-toggle="modal" data-bs-target="#editProfileModal">Edit profile</button>
+                    <form asp-controller="Account" asp-action="Logout" method="post">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" class="btn btn-outline-secondary">Logout</button>
+                    </form>
+                </div>
+            </div>
+
+        </li>
+    }
+}
+else
+{
+    <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Login">Login</a></li>
+    <li class="nav-item"><a class="nav-link" asp-controller="Account" asp-action="Register">Register</a></li>
+}

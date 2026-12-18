@@ -1,0 +1,60 @@
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model IEnumerable<MembershipPlanListItemViewModel>
+
+@{
+    ViewData["Title"] = "Membership Plans";
+}
+
+<div class="eyebrow mb-2">Admin / catalog</div>
+<h1>Membership Plans</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<p>
+    <a asp-action="CreateMembershipPlan" class="btn btn-primary">Create plan</a>
+    <a asp-action="EnrollmentRequests" class="btn btn-outline-secondary">View enrollment requests</a>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No membership plans have been created yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Price</th>
+                    <th>Duration</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var plan in Model)
+                {
+                    <tr>
+                        <td>@plan.Name</td>
+                        <td>NPR @plan.Price.ToString("N2")</td>
+                        <td>@plan.DurationInDays days</td>
+                        <td>
+                            <a asp-action="EditMembershipPlan" asp-route-id="@plan.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form asp-action="DeleteMembershipPlan" asp-route-id="@plan.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this membership plan?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

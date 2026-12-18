@@ -1,0 +1,37 @@
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model MembershipPlanViewModel
+
+@{
+    ViewData["Title"] = "Create Membership Plan";
+}
+
+<h1>Create Membership Plan</h1>
+
+<form asp-action="CreateMembershipPlan" method="post" class="row g-3">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Price" class="form-label"></label>
+        <input asp-for="Price" class="form-control" type="number" min="0.01" step="0.01" />
+        <span asp-validation-for="Price" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="DurationInDays" class="form-label"></label>
+        <input asp-for="DurationInDays" class="form-control" type="number" min="1" />
+        <span asp-validation-for="DurationInDays" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Create plan</button>
+        <a asp-action="MembershipPlans" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

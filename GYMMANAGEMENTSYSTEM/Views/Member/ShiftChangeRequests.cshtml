@@ -1,0 +1,49 @@
+@using GYMMANAGEMENTSYSTEM.Models
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model IEnumerable<ShiftChangeRequestListItemViewModel>
+
+@{
+    ViewData["Title"] = "My Shift Change Requests";
+}
+
+<h1>My Shift Change Requests</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+<p><a asp-action="Shifts" class="btn btn-primary">View shifts</a></p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You have not submitted any shift-change requests.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead>
+                <tr>
+                    <th>Current shift</th>
+                    <th>Requested shift</th>
+                    <th>Requested</th>
+                    <th>Status</th>
+                    <th>Reason</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td>@request.CurrentShiftName</td>
+                        <td>@request.RequestedShiftName</td>
+                        <td>@request.RequestedAt.ToLocalTime().ToString("g")</td>
+                        <td>@request.Status</td>
+                        <td>@request.RejectionReason</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

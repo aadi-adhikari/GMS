@@ -1,0 +1,113 @@
+@using GYMMANAGEMENTSYSTEM.Models
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model IEnumerable<MemberEnrollmentListItemViewModel>
+
+@{
+    ViewData["Title"] = "My Enrollment Requests";
+}
+
+<h1>My Enrollment Requests</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+
+<p>
+    <a asp-action="MembershipPlans" class="btn btn-primary">Browse plans</a>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">You have not submitted any enrollment requests.</div>
+}
+else
+{
+
+    <div class="table-responsive enrollment-table-wrapper">
+        <table class="table enrollment-table align-middle">
+            <thead>
+                <tr>
+                    <th>Plan</th>
+                    <th>Price</th>
+                    <th>Duration</th>
+                    <th>Requested</th>
+                    <th>Status</th>
+                    <th>Payment</th>
+                    <th>Membership</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td class="enrollment-primary">
+                            @request.PlanName
+                        </td>
+
+                        <td class="enrollment-primary">
+                            NPR @request.PlanPrice.ToString("0.00")
+                        </td>
+
+                        <td class="enrollment-value">
+                            @request.DurationInDays days
+                        </td>
+
+                        <td class="enrollment-value">
+                            @request.RequestedAt.ToLocalTime().ToString("g")
+                        </td>
+
+                        <td>
+                            <span class="enrollment-badge enrollment-status">
+                                @request.Status
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="enrollment-badge @(request.PaymentStatus?.ToString() == "Verified"
+                                                            ? "enrollment-success"
+                                                            : request.PaymentStatus?.ToString() == "Pending"
+                                                                ? "enrollment-pending"
+                                                                : "enrollment-neutral")">
+                                @(request.PaymentStatus?.ToString() ?? "Not submitted")
+                            </span>
+
+                            @if (!string.IsNullOrWhiteSpace(request.PaymentRejectionReason))
+                            {
+                                <div class="enrollment-rejection">
+                                    @request.PaymentRejectionReason
+                                </div>
+
+                                <a asp-action="Enroll"
+                                   asp-route-planId="@request.PlanId"
+                                   class="btn btn-sm btn-outline-primary mt-2">
+                                    Resubmit payment
+                                </a>
+                            }
+                        </td>
+
+                        <td>
+                            @if (request.IsActive)
+                            {
+                                <span class="enrollment-badge enrollment-success">
+                                    Active
+                                </span>
+                                <div class="enrollment-secondary">
+                                    Until @request.ExpiresAt?.ToLocalTime().ToString("d")
+                                </div>
+                            }
+                            else
+                            {
+                                <span class="enrollment-badge enrollment-neutral">
+                                    Not active
+                                </span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+}

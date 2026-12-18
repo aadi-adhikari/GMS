@@ -1,0 +1,88 @@
+@using GYMMANAGEMENTSYSTEM.Models
+@model GYMMANAGEMENTSYSTEM.ViewModels.AdminTrainerBookingsViewModel
+
+@{
+    ViewData["Title"] = "Trainer Bookings";
+}
+
+<div class="booking-page-header">
+    <div>
+        <span class="eyebrow">Admin workspace</span>
+        <h1>Trainer bookings</h1>
+        <p>Monitor session requests and reassign eligible upcoming sessions.</p>
+    </div>
+    <a asp-controller="Home" asp-action="Admin" class="btn btn-outline-secondary">Dashboard</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (!Model.Bookings.Any())
+{
+    <div class="booking-empty-state">
+        <h2>No trainer bookings</h2>
+        <p>Member booking requests will appear here.</p>
+    </div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle trainer-bookings-table">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Session time</th>
+                    <th>Trainer</th>
+                    <th>Status</th>
+                    <th>Manage assignment</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var booking in Model.Bookings)
+                {
+                    <tr>
+                        <td><strong>@booking.MemberName</strong><br /><a href="mailto:@booking.MemberEmail">@booking.MemberEmail</a></td>
+                        <td>@booking.StartsAtUtc.ToLocalTime().ToString("f")<br /><span class="text-muted">60 minutes@(booking.SeriesId.HasValue ? $" · {booking.SeriesSessionCount} in series" : "")</span></td>
+                        <td>@booking.TrainerName</td>
+                        <td><span class="booking-status status-@booking.Status.ToString().ToLowerInvariant()">@booking.Status</span></td>
+                        <td>
+                            @if ((booking.Status == TrainerBookingStatus.Pending || booking.Status == TrainerBookingStatus.Approved)
+                                && booking.StartsAtUtc > DateTime.UtcNow
+                                && booking.IsSeriesAssignmentRow
+                                && Model.Trainers.Count > 1)
+                            {
+                                <form asp-action="ReassignTrainer" method="post" class="booking-reassign-form">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="bookingId" value="@booking.Id" />
+                                    <select class="form-select form-select-sm" name="trainerProfileId" aria-label="Assign trainer for booking @booking.Id">
+                                        @foreach (var trainer in Model.Trainers)
+                                        {
+                                            <option value="@trainer.Id" selected="@(trainer.Id == booking.TrainerProfileId)">@trainer.FullName</option>
+                                        }
+                                    </select>
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">Reassign@(booking.SeriesId.HasValue ? $" {booking.SeriesSessionCount} sessions" : "")</button>
+                                </form>
+                            }
+                            else if ((booking.Status == TrainerBookingStatus.Pending || booking.Status == TrainerBookingStatus.Approved)
+                                && booking.StartsAtUtc > DateTime.UtcNow
+                                && booking.SeriesId.HasValue)
+                            {
+                                <span class="text-muted">Managed with recurring series</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

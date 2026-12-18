@@ -1,0 +1,56 @@
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model MemberShiftOverviewViewModel
+
+@{
+    ViewData["Title"] = "Gym Shifts";
+}
+
+<div class="eyebrow mb-2">Member / training schedule</div>
+<h1>Gym Shifts</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+@if (Model.CurrentShiftName == null)
+{
+    <div class="alert alert-warning">You do not currently have a shift assignment.</div>
+}
+else
+{
+    <div class="alert alert-success">
+        Current shift: <strong>@Model.CurrentShiftName</strong>
+        (@Model.CurrentStartTime?.ToString(@"hh\:mm") - @Model.CurrentEndTime?.ToString(@"hh\:mm"))
+        <a asp-action="RequestShiftChange" class="btn btn-sm btn-outline-dark ms-2">Request change</a>
+    </div>
+}
+
+<p><a asp-action="ShiftChangeRequests" class="btn btn-outline-secondary">My shift-change requests</a></p>
+
+<h2 class="h4">Available shifts</h2>
+<div class="table-responsive">
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Time</th>
+                <th>Available seats</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var shift in Model.Shifts)
+            {
+                <tr>
+                    <td>@shift.Name</td>
+                    <td>@shift.StartTime.ToString(@"hh\:mm") - @shift.EndTime.ToString(@"hh\:mm")</td>
+                    <td>@shift.AvailableSeats / @shift.MaxCapacity</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

@@ -1,0 +1,36 @@
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model IEnumerable<MembershipPlanListItemViewModel>
+
+@{
+    ViewData["Title"] = "Membership Plans";
+}
+
+<div class="eyebrow mb-2">Member / choose your path</div>
+<h1>Membership Plans</h1>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No membership plans are currently available.</div>
+}
+else
+{
+    <div class="row g-4">
+        @foreach (var plan in Model)
+        {
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body">
+                        <h2 class="h5">@plan.Name</h2>
+                        <p class="display-6">NPR @plan.Price.ToString("N2")</p>
+                        <p>@plan.DurationInDays days</p>
+                        <a asp-action="Enroll" asp-route-planId="@plan.Id" class="btn btn-primary">Request enrollment</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+}
+
+<p class="mt-4">
+    <a asp-action="Enrollments" class="btn btn-outline-secondary">View my enrollment requests</a>
+</p>

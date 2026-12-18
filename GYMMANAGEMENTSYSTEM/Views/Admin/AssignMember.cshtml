@@ -1,0 +1,35 @@
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model AssignMemberViewModel
+
+@{
+    ViewData["Title"] = "Assign Member";
+}
+
+<h1>Assign Member</h1>
+<p><strong>Shift:</strong> @Model.ShiftName</p>
+<p><strong>Seats:</strong> @Model.OccupiedSeats / @Model.MaxCapacity occupied</p>
+
+<form asp-action="AssignMember" method="post" class="col-md-7">
+    @Html.AntiForgeryToken()
+    <input asp-for="ShiftId" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="UserId" class="form-label"></label>
+        <select asp-for="UserId" class="form-select">
+            <option value="">Select a member</option>
+            @foreach (var member in Model.Members)
+            {
+                <option value="@member.Id">@member.FullName (@member.Email)</option>
+            }
+        </select>
+        <span asp-validation-for="UserId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Assign member</button>
+    <a asp-action="Shifts" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

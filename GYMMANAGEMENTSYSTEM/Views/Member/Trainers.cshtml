@@ -1,0 +1,131 @@
+@model GYMMANAGEMENTSYSTEM.ViewModels.TrainerAvailabilityViewModel
+
+@{
+    ViewData["Title"] = "Book a Trainer";
+    var weekdays = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday, DayOfWeek.Saturday, DayOfWeek.Sunday };
+}
+
+<div class="booking-page-header">
+    <div>
+        <span class="eyebrow">Personal coaching</span>
+        <h1>Book a trainer</h1>
+        <p>Choose a date range, session time, and weekdays for recurring 60-minute sessions.</p>
+    </div>
+    <a asp-action="MyTrainerBookings" class="btn btn-outline-secondary">My sessions</a>
+</div>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<form asp-action="Trainers" method="get" class="booking-time-filter recurring-schedule-filter">
+    <div class="booking-schedule-dates">
+        <div>
+            <label class="form-label" for="startDateLocal">Start date</label>
+            <input id="startDateLocal" name="startDateLocal" class="form-control" type="date"
+                   value="@(Model.StartDateLocal?.ToString("yyyy-MM-dd"))" min="@DateTime.Today.ToString("yyyy-MM-dd")" required />
+        </div>
+        <div>
+            <label class="form-label" for="endDateLocal">End date</label>
+            <input id="endDateLocal" name="endDateLocal" class="form-control" type="date"
+                   value="@(Model.EndDateLocal?.ToString("yyyy-MM-dd"))" min="@(Model.StartDateLocal?.ToString("yyyy-MM-dd") ?? DateTime.Today.ToString("yyyy-MM-dd"))" required />
+        </div>
+        <div>
+            <label class="form-label" for="sessionTimeLocal">Session time</label>
+            <input id="sessionTimeLocal" name="sessionTimeLocal" class="form-control" type="time"
+                   value="@(Model.SessionTimeLocal?.ToString(@"hh\:mm"))" required />
+        </div>
+    </div>
+    <fieldset class="booking-weekdays">
+        <legend class="form-label">Repeat on</legend>
+        <div class="booking-weekday-options">
+            @foreach (var weekday in weekdays)
+            {
+                <label class="booking-weekday-option">
+                    <input type="checkbox" name="selectedDaysOfWeek" value="@((int)weekday)" checked="@Model.SelectedDaysOfWeek.Contains(weekday)" />
+                    <span>@weekday.ToString()[..3]</span>
+                </label>
+            }
+        </div>
+    </fieldset>
+    <p class="form-text mb-0">One 60-minute session is created for each selected weekday in the date range. Maximum period: one year. Times are local to this server.</p>
+    <button type="submit" class="btn btn-primary">Check availability</button>
+</form>
+
+@if (!string.IsNullOrWhiteSpace(Model.ScheduleError)
+    && (Model.IsSelectedScheduleValid || Model.StartDateLocal.HasValue || Model.EndDateLocal.HasValue || Model.SessionTimeLocal.HasValue || Model.SelectedDaysOfWeek.Any()))
+{
+    <div class="alert @(Model.IsSelectedScheduleValid ? "alert-danger" : "alert-warning")">@Model.ScheduleError</div>
+}
+@if (Model.IsSelectedScheduleValid)
+{
+    <p class="booking-schedule-summary">Checking @Model.ScheduledSessionCount @(Model.ScheduledSessionCount == 1 ? "session" : "sessions") at @Model.SessionTimeLocal?.ToString(@"hh\:mm") between @Model.StartDateLocal?.ToString("MMM d, yyyy") and @Model.EndDateLocal?.ToString("MMM d, yyyy").</p>
+}
+
+@if (!Model.Trainers.Any())
+{
+    <div class="alert alert-info">No trainers are currently available to book.</div>
+}
+else
+{
+    <div class="trainer-booking-grid">
+        @foreach (var trainer in Model.Trainers)
+        {
+            var initials = string.Join("", trainer.FullName.Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpperInvariant();
+            <article class="trainer-booking-card">
+                <div class="trainer-booking-card-top">
+                    @if (!string.IsNullOrWhiteSpace(trainer.ProfilePictureUrl))
+                    {
+                        <img class="trainer-booking-avatar" src="@trainer.ProfilePictureUrl" alt="@trainer.FullName" />
+                    }
+                    else
+                    {
+                        <span class="trainer-booking-avatar trainer-booking-avatar-fallback">@initials</span>
+                    }
+                    @if (!Model.IsSelectedScheduleValid)
+                    {
+                        <span class="booking-availability is-unchecked">Select a schedule</span>
+                    }
+                    else if (trainer.IsAvailable)
+                    {
+                        <span class="booking-availability is-available">Available for all sessions</span>
+                    }
+                    else
+                    {
+                        <span class="booking-availability is-unavailable">Conflicts with this schedule</span>
+                    }
+                </div>
+                <h2>@trainer.FullName</h2>
+                <p class="trainer-booking-specialty">@trainer.Specialization</p>
+                <div class="trainer-experience">@trainer.ExperienceYears @(trainer.ExperienceYears == 1 ? "year" : "years") experience</div>
+                <p class="trainer-booking-bio">@(string.IsNullOrWhiteSpace(trainer.Bio) ? "This trainer has not added a bio yet." : trainer.Bio)</p>
+                @if (trainer.IsAvailable && Model.IsSelectedScheduleValid)
+                {
+                    <form asp-action="BookTrainer" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="TrainerProfileId" value="@trainer.TrainerProfileId" />
+                        <input type="hidden" name="StartDateLocal" value="@Model.StartDateLocal?.ToString("yyyy-MM-dd")" />
+                        <input type="hidden" name="EndDateLocal" value="@Model.EndDateLocal?.ToString("yyyy-MM-dd")" />
+                        <input type="hidden" name="SessionTimeLocal" value="@Model.SessionTimeLocal?.ToString(@"hh\:mm")" />
+                        @foreach (var weekday in Model.SelectedDaysOfWeek)
+                        {
+                            <input type="hidden" name="SelectedDaysOfWeek" value="@((int)weekday)" />
+                        }
+                        <button type="submit" class="btn btn-primary w-100">Request @Model.ScheduledSessionCount @(Model.ScheduledSessionCount == 1 ? "session" : "sessions")</button>
+                    </form>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-outline-secondary w-100" disabled>
+                        @(Model.IsSelectedScheduleValid ? "Unavailable for this schedule" : "Check a schedule to book")
+                    </button>
+                }
+            </article>
+        }
+    </div>
+}

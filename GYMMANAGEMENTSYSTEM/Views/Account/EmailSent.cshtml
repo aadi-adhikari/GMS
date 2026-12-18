@@ -1,0 +1,23 @@
+﻿@using GYMMANAGEMENTSYSTEM.ViewModels;
+@model VerifyEmailViewModel;
+
+@{
+    ViewData["Title"] = "Email Sent";
+    Layout = "~/Views/Shared/_AccountLayout.cshtml";
+}
+
+<div class="account-container">
+    <div class="account-box">
+        <h2 class="text-center mb-4">Email Send</h2>
+        <p class="text-center">A verification mail has been sent to yopur email Address. Please check your inbox and follow the steps</p>
+        <div class="text-center mt-2">
+            <a asp-controller="Account" asp-action="Login" class="text-decoration-none mt-2"> Back To Login</a>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial.cshtml");
+    }
+}

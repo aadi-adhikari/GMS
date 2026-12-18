@@ -1,0 +1,43 @@
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model GymShiftViewModel
+
+@{
+    ViewData["Title"] = "Edit Shift";
+}
+
+<h1>Edit Shift</h1>
+
+<form asp-action="EditShift" method="post" class="row g-3">
+    @Html.AntiForgeryToken()
+    <input asp-for="Id" type="hidden" />
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="col-md-6">
+        <label asp-for="Name" class="form-label"></label>
+        <input asp-for="Name" class="form-control" />
+        <span asp-validation-for="Name" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="StartTime" class="form-label"></label>
+        <input name="StartTime" value="@Model.StartTime.ToString(@"hh\:mm")" type="time" class="form-control" />
+        <span asp-validation-for="StartTime" class="text-danger"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="EndTime" class="form-label"></label>
+        <input name="EndTime" value="@Model.EndTime.ToString(@"hh\:mm")" type="time" class="form-control" />
+        <span asp-validation-for="EndTime" class="text-danger"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="MaxCapacity" class="form-label"></label>
+        <input asp-for="MaxCapacity" type="number" min="1" class="form-control" />
+        <span asp-validation-for="MaxCapacity" class="text-danger"></span>
+    </div>
+    <div class="col-12">
+        <button type="submit" class="btn btn-primary">Save changes</button>
+        <a asp-action="Shifts" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

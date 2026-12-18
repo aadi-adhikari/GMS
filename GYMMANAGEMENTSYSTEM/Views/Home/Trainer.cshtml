@@ -1,0 +1,108 @@
+@model GYMMANAGEMENTSYSTEM.ViewModels.TrainerDashboardViewModel
+
+@{
+    ViewData["Title"] = "Trainer Dashboard";
+    var maxEnrollments = Model.EnrollmentTrend.Max(point => point.Count);
+    var seatPercent = Model.TotalShiftCapacity == 0 ? 0 : (int)Math.Round(Model.OccupiedShiftSeats * 100d / Model.TotalShiftCapacity);
+}
+
+<div class="page-head">
+    <h1>Welcome, @Model.FullName</h1>
+    <p>@DateTime.Today.ToString("dddd, MMMM d")</p>
+</div>
+
+<nav class="dashboard-actions" style="margin-top: 0" aria-label="Trainer menu">
+    <a asp-controller="TrainerBookings" asp-action="Requests" class="action-tile">
+        <strong>Trainer bookings</strong>
+        <span>Review session requests and your upcoming appointments</span>
+    </a>
+</nav>
+
+<section class="dashboard-section" aria-labelledby="trainer-profile-title">
+    <div class="dashboard-profile">
+        <div>
+            <h2 id="trainer-profile-title">@(string.IsNullOrWhiteSpace(Model.Specialization) ? "Your profile" : Model.Specialization)</h2>
+            @if (!string.IsNullOrWhiteSpace(Model.Bio))
+            {
+                <p class="mb-0">@Model.Bio</p>
+            }
+            else
+            {
+                <p class="mb-0 text-muted">No biography has been added to your profile yet.</p>
+            }
+        </div>
+        <span class="profile-initial" aria-hidden="true">@(string.IsNullOrWhiteSpace(Model.FullName) ? "T" : Model.FullName[..1].ToUpperInvariant())</span>
+    </div>
+</section>
+
+<section class="dashboard-section" aria-labelledby="trainer-overview-title">
+    <div class="dashboard-section-heading">
+        <h2 class="section-title" id="trainer-overview-title">Gym overview</h2>
+        <span class="chart-key">Gym-wide statistics</span>
+    </div>
+    <div class="dashboard-metrics">
+        <article class="dashboard-metric"><span>Total members</span><strong>@Model.TotalMembers</strong></article>
+        <article class="dashboard-metric"><span>Active memberships</span><strong>@Model.ActiveMembers</strong></article>
+        <article class="dashboard-metric"><span>Trainer team</span><strong>@Model.TotalTrainers</strong></article>
+        <article class="dashboard-metric"><span>Pending enrollments</span><strong>@Model.PendingEnrollments</strong></article>
+        <article class="dashboard-metric">
+            <span>Shift seats occupied</span>
+            <strong>@Model.OccupiedShiftSeats / @Model.TotalShiftCapacity</strong>
+            <small>@seatPercent% full</small>
+        </article>
+    </div>
+</section>
+
+<section class="dashboard-charts" style="grid-template-columns: repeat(2, minmax(0, 1fr))" aria-label="Gym activity charts">
+    <article class="dashboard-chart-panel">
+        <div class="dashboard-chart-heading">
+            <div><h2>Enrollment activity</h2><p>Gym-wide requests received by month</p></div>
+            <span class="chart-key">Last 6 months</span>
+        </div>
+        @if (maxEnrollments == 0)
+        {
+            <p class="chart-empty">No enrollment requests in this period.</p>
+        }
+        else
+        {
+            <div class="dashboard-bars" role="img" aria-label="Monthly gym-wide enrollment request counts">
+                @foreach (var point in Model.EnrollmentTrend)
+                {
+                    var width = point.Count == 0 ? 0 : Math.Max(4, (int)Math.Round(point.Count * 100d / maxEnrollments));
+                    <div class="dashboard-bar-row">
+                        <span class="dashboard-bar-label">@point.Label</span>
+                        <div class="dashboard-bar-track"><span class="dashboard-bar enrollment-bar" style="width: @width%"></span></div>
+                        <strong class="dashboard-bar-value">@point.Count</strong>
+                    </div>
+                }
+            </div>
+        }
+    </article>
+
+    <article class="dashboard-chart-panel">
+        <div class="dashboard-chart-heading">
+            <div><h2>Shift capacity</h2><p>Current member assignments per shift</p></div>
+            <span class="chart-key">@Model.OccupiedShiftSeats / @Model.TotalShiftCapacity seats</span>
+        </div>
+        @if (Model.ShiftUtilization.Count == 0)
+        {
+            <p class="chart-empty">No gym shifts have been configured.</p>
+        }
+        else
+        {
+            <div class="dashboard-bars" role="img" aria-label="Current gym-wide occupancy by shift">
+                @foreach (var shift in Model.ShiftUtilization)
+                {
+                    <div class="dashboard-bar-row">
+                        <span class="dashboard-bar-label" title="@shift.Name">@shift.Name</span>
+                        <div class="dashboard-bar-track"><span class="dashboard-bar capacity-bar @(shift.UtilizationPercentage >= 90 ? "is-full" : "")" style="width: @shift.UtilizationPercentage%"></span></div>
+                        <strong class="dashboard-bar-value">@shift.OccupiedSeats / @shift.Capacity</strong>
+                    </div>
+                }
+            </div>
+            <p class="chart-footnote">Shifts at 90% or more are shown in red.</p>
+        }
+    </article>
+</section>
+
+<p class="dashboard-disclaimer">Enrollment and shift charts show gym-wide activity. Trainer-specific client assignments and session tracking are not configured in this system.</p>

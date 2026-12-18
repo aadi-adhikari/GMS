@@ -1,0 +1,33 @@
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model ShiftChangeRequestViewModel
+
+@{
+    ViewData["Title"] = "Request Shift Change";
+}
+
+<h1>Request Shift Change</h1>
+<p>Current shift: <strong>@Model.CurrentShiftName</strong></p>
+
+<form asp-action="RequestShiftChange" method="post" class="col-md-7">
+    @Html.AntiForgeryToken()
+    <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="RequestedShiftId" class="form-label"></label>
+        <select asp-for="RequestedShiftId" class="form-select">
+            <option value="">Select a shift</option>
+            @foreach (var shift in Model.AvailableShifts)
+            {
+                <option value="@shift.Id">@shift.Name (@shift.StartTime.ToString(@"hh\:mm") - @shift.EndTime.ToString(@"hh\:mm"), @shift.AvailableSeats seats available)</option>
+            }
+        </select>
+        <span asp-validation-for="RequestedShiftId" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Submit request</button>
+    <a asp-action="Shifts" class="btn btn-secondary">Cancel</a>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

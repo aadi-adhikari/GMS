@@ -1,0 +1,65 @@
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model IEnumerable<TrainerListItemViewModel>
+
+@{
+    ViewData["Title"] = "Manage Trainers";
+}
+
+<h1>Manage Trainers</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<p>
+    <a asp-action="CreateTrainer" class="btn btn-primary">Register trainer</a>
+    <a asp-action="TrainerBookings" class="btn btn-outline-primary">Trainer bookings</a>
+</p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No trainers have been registered yet.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Specialization</th>
+                    <th>Experience</th>
+                    <th>Per-session fee</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var trainer in Model)
+                {
+                    <tr>
+                        <td>@trainer.FullName</td>
+                        <td>@trainer.Email</td>
+                        <td>@(trainer.PhoneNumber ?? "Not provided")</td>
+                        <td>@trainer.Specialization</td>
+                        <td>@trainer.ExperienceYears years</td>
+                        <td>NPR @trainer.SessionFee.ToString("N2")</td>
+                        <td>
+                            <a asp-action="EditTrainer" asp-route-id="@trainer.Id" class="btn btn-sm btn-outline-primary">Edit</a>
+                            <form asp-action="DeleteTrainer" asp-route-id="@trainer.Id" method="post" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                <button type="submit" class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this trainer account?');">Delete</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

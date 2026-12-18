@@ -1,0 +1,65 @@
+@model Users
+
+@{
+    var initials = string.Join("", (Model.FullName ?? Model.Email ?? "U").Split(' ', StringSplitOptions.RemoveEmptyEntries).Take(2).Select(part => part[0])).ToUpperInvariant();
+}
+
+<div class="modal fade profile-edit-modal" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <form asp-controller="Account" asp-action="UpdateProfile" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="returnUrl" value="@(Context.Request.Path + Context.Request.QueryString)" />
+                <div class="modal-header">
+                    <div>
+                        <span class="eyebrow">Your account</span>
+                        <h2 class="modal-title" id="editProfileModalLabel">Edit profile</h2>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="profile-upload-field">
+                        @if (!string.IsNullOrWhiteSpace(Model.ProfilePictureUrl))
+                        {
+                            <img class="profile-avatar profile-avatar-large" src="@Model.ProfilePictureUrl" alt="Current profile picture" />
+                        }
+                        else
+                        {
+                            <span class="profile-avatar profile-avatar-large profile-avatar-fallback">@initials</span>
+                        }
+                        <div class="flex-grow-1">
+                            <label class="form-label" for="ProfilePicture">Profile picture</label>
+                            <input class="form-control" id="ProfilePicture" name="ProfilePicture" type="file" accept="image/png,image/jpeg,image/gif,image/webp" />
+                            <div class="form-text">PNG, JPEG, GIF, or WebP. Maximum 5 MB.</div>
+                        </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.ProfilePictureUrl))
+                        {
+                            <label class="profile-remove-picture"><input type="checkbox" name="RemoveProfilePicture" value="true" /> Remove</label>
+                        }
+                    </div>
+                    <div class="row g-3">
+                        <div class="col-md-6"><label class="form-label" for="FullName">Full name</label><input class="form-control" id="FullName" name="FullName" value="@Model.FullName" maxlength="120" required /></div>
+                        <div class="col-md-6"><label class="form-label" for="Email">Email address</label><input class="form-control" id="Email" name="Email" type="email" value="@Model.Email" maxlength="256" required /></div>
+                        <div class="col-md-6"><label class="form-label" for="PhoneNumber">Phone number</label><input class="form-control" id="PhoneNumber" name="PhoneNumber" type="tel" value="@Model.PhoneNumber" maxlength="32" /></div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="Gender">Gender</label>
+                            <select class="form-select" id="Gender" name="Gender">
+                                <option value="">Prefer not to say</option>
+                                <option value="Female" selected="@(Model.Gender == "Female")">Female</option>
+                                <option value="Male" selected="@(Model.Gender == "Male")">Male</option>
+                                <option value="Non-binary" selected="@(Model.Gender == "Non-binary")">Non-binary</option>
+                                <option value="Other" selected="@(Model.Gender == "Other")">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6"><label class="form-label" for="DateOfBirth">Date of birth</label><input class="form-control" id="DateOfBirth" name="DateOfBirth" type="date" value="@(Model.DateOfBirth?.ToString("yyyy-MM-dd"))" /></div>
+                        <div class="col-12"><label class="form-label" for="Address">Address</label><textarea class="form-control" id="Address" name="Address" rows="2" maxlength="300">@Model.Address</textarea></div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

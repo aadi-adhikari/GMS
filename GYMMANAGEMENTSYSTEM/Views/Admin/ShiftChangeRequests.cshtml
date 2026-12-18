@@ -1,0 +1,79 @@
+@using GYMMANAGEMENTSYSTEM.Models
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model IEnumerable<ShiftChangeRequestListItemViewModel>
+
+@{
+    ViewData["Title"] = "Shift Change Requests";
+}
+
+<h1>Shift Change Requests</h1>
+
+@if (TempData["SuccessMessage"] is string successMessage)
+{
+    <div class="alert alert-success">@successMessage</div>
+}
+@if (TempData["ErrorMessage"] is string errorMessage)
+{
+    <div class="alert alert-danger">@errorMessage</div>
+}
+
+<p><a asp-action="Shifts" class="btn btn-outline-secondary">Manage shifts</a></p>
+
+@if (!Model.Any())
+{
+    <div class="alert alert-info">No shift-change requests have been submitted.</div>
+}
+else
+{
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Current shift</th>
+                    <th>Requested shift</th>
+                    <th>Requested</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var request in Model)
+                {
+                    <tr>
+                        <td>@request.MemberName<div class="small text-muted">@request.MemberEmail</div></td>
+                        <td>@request.CurrentShiftName</td>
+                        <td>@request.RequestedShiftName</td>
+                        <td>@request.RequestedAt.ToLocalTime().ToString("g")</td>
+                        <td>
+                            @request.Status
+                            @if (!string.IsNullOrWhiteSpace(request.RejectionReason))
+                            {
+                                <div class="small text-danger">@request.RejectionReason</div>
+                            }
+                        </td>
+                        <td>
+                            @if (request.Status == ShiftChangeStatus.Pending)
+                            {
+                                <form asp-action="ApproveShiftChange" asp-route-id="@request.Id" method="post" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-sm btn-success">Approve</button>
+                                </form>
+                                <form asp-action="RejectShiftChange" method="post" class="d-inline-flex gap-1">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="Id" value="@request.Id" />
+                                    <input name="RejectionReason" class="form-control form-control-sm" placeholder="Reason" required maxlength="500" />
+                                    <button type="submit" class="btn btn-sm btn-danger">Reject</button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Reviewed</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+}

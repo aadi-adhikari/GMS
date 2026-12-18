@@ -1,0 +1,148 @@
+@using GYMMANAGEMENTSYSTEM.Models
+@using GYMMANAGEMENTSYSTEM.ViewModels
+@model IEnumerable<PaymentReviewListItemViewModel>
+
+@{
+    ViewData["Title"] = "Review Payments";
+}
+
+<div class="table-responsive payment-table-wrapper">
+    <table class="table payment-table align-middle">
+        <thead>
+            <tr>
+                <th>Member</th>
+                <th>Plan</th>
+                <th>Transaction</th>
+                <th>Provider</th>
+                <th>Sender</th>
+                <th>Screenshot</th>
+                <th>Payment</th>
+                <th>Enrollment</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var payment in Model)
+            {
+                <tr>
+                    <td>
+                        <span class="payment-primary">
+                            @payment.MemberName
+                        </span>
+                        <div class="payment-secondary">
+                            @payment.MemberEmail
+                        </div>
+                    </td>
+
+                    <td class="payment-value">@payment.PlanName</td>
+
+                    <td class="payment-value">
+                        @payment.TransactionId
+                    </td>
+
+                    <td class="payment-value">
+                        @payment.PaymentProvider
+                    </td>
+
+                    <td>
+                        <span class="payment-primary">
+                            @payment.SenderName
+                        </span>
+                        <div class="payment-secondary">
+                            @payment.SenderPhoneNumber
+                        </div>
+                    </td>
+
+                    <td>
+                        @if (payment.HasScreenshot)
+                        {
+                            <a asp-action="PaymentScreenshot"
+                               asp-route-id="@payment.Id"
+                               target="_blank"
+                               class="payment-link">
+                                <i class="bi bi-image"></i> View
+                            </a>
+                        }
+                        else
+                        {
+                            <span class="payment-secondary">None</span>
+                        }
+                    </td>
+
+                    <td>
+                        <span class="status-badge @(payment.Status == PaymentStatus.Verified
+                                                        ? "status-success"
+                                                        : payment.Status == PaymentStatus.Pending
+                                                            ? "status-pending"
+                                                            : "status-danger")">
+                            @payment.Status
+                        </span>
+
+                        @if (!string.IsNullOrWhiteSpace(payment.RejectionReason))
+                        {
+                            <div class="payment-rejection">
+                                @payment.RejectionReason
+                            </div>
+                        }
+                    </td>
+
+                    <td>
+                        @if (payment.IsActive)
+                        {
+                            <span class="status-badge status-success">
+                                Active
+                            </span>
+                        }
+                        else
+                        {
+                            <span class="status-badge status-neutral">
+                                @payment.EnrollmentStatus
+                            </span>
+                        }
+                    </td>
+
+                    <td>
+                        @if (payment.Status == PaymentStatus.Pending)
+                        {
+                            <form asp-action="VerifyPayment"
+                                  asp-route-id="@payment.Id"
+                                  method="post"
+                                  class="mb-2">
+                                @Html.AntiForgeryToken()
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-success action-btn">
+                                    <i class="bi bi-check-circle"></i> Verify
+                                </button>
+                            </form>
+
+                            <form asp-action="RejectPayment" method="post">
+                                @Html.AntiForgeryToken()
+
+                                <input type="hidden"
+                                       name="Id"
+                                       value="@payment.Id" />
+
+                                <input name="RejectionReason"
+                                       class="form-control form-control-sm reject-input mb-2"
+                                       placeholder="Rejection reason"
+                                       required
+                                       maxlength="500" />
+
+                                <button type="submit"
+                                        class="btn btn-sm btn-danger action-btn">
+                                    <i class="bi bi-x-circle"></i> Reject
+                                </button>
+                            </form>
+                        }
+                        else
+                        {
+                            <span class="payment-secondary">Reviewed</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

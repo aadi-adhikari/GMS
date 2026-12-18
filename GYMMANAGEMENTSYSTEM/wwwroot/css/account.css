@@ -1,0 +1,66 @@
+.account-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    overflow: hidden;
+    background:
+        linear-gradient(135deg, rgba(11, 15, 20, .92), rgba(11, 15, 20, .7)),
+        url('../images/account-bg.webp') center / cover no-repeat;
+}
+
+.account-container::before,
+.account-container::after {
+    position: absolute;
+    width: 22rem;
+    height: 22rem;
+    content: "";
+    border-radius: 50%;
+    filter: blur(1px);
+    opacity: .16;
+}
+
+.account-container::before {
+    top: -10rem;
+    left: -8rem;
+    background: #d7ff3f;
+}
+
+.account-container::after {
+    right: -9rem;
+    bottom: -10rem;
+    background: #45d6d6;
+}
+
+.account-box {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 29rem;
+    padding: clamp(1.5rem, 5vw, 2.75rem);
+    color: #f4f7fb;
+    background: rgba(18, 25, 34, .9);
+    border: 1px solid rgba(255, 255, 255, .12);
+    border-radius: 1.25rem;
+    box-shadow: 0 1.5rem 5rem rgba(0, 0, 0, .45);
+    backdrop-filter: blur(16px);
+}
+
+.account-box h2 {
+    font-weight: 800;
+    letter-spacing: -.04em;
+}
+
+.account-box .form-control {
+    min-height: 3rem;
+}
+
+.account-box .btn {
+    min-height: 3rem;
+}
+
+.account-box a:not(.btn) {
+    color: #d7ff3f;
+}
